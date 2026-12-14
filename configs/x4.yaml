@@ -1,0 +1,10 @@
+seed: 42
+scale: 4
+patch: 128
+patches_per_image: 8
+batch_size: 4
+epochs: {srcnn: 20, gan: 20, diffusion: 40}
+learning_rate: 0.0002
+diffusion_timesteps: 200
+sampling_steps: 20
+vram_budget_gb: 12

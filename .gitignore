@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+data/raw/
+data/*.zip
+data/*.tar.gz
+checkpoints/
+*.pth
+*.pt
+*.mp4
+.env
+# Images de benchmarks à ne pas publier sans vérification des droits
+results/images/
+results/catalogue/*.png
+results/baseline/images/
+data/*.part

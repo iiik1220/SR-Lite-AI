@@ -1,0 +1,4 @@
+# Licences et références
+Les données DIV2K sont limitées à la recherche académique; Set5/14 nécessitent vérification des droits. Aucun droit sur les images ni poids tiers n'est transféré. Voir data/README.md. Pour les bibliothèques, conserver les mentions et licences de leurs projets (PyTorch, torchvision, Gradio, LPIPS). Le code de ce dépôt est destiné au projet étudiant; choisir ensemble une licence de publication avant redistribution.
+
+Références scientifiques : Dong et al., Learning a Deep Convolutional Network for Image Super-Resolution (ECCV 2014); Ledig et al., Photo-Realistic Single Image Super-Resolution Using a Generative Adversarial Network (CVPR 2017); Ho et al., Denoising Diffusion Probabilistic Models (NeurIPS 2020); Song et al., Denoising Diffusion Implicit Models (ICLR 2021); Zhang et al., The Unreasonable Effectiveness of Deep Features as a Perceptual Metric (CVPR 2018), https://github.com/richzhang/PerceptualSimilarity.

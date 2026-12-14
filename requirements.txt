@@ -1,0 +1,12 @@
+torch>=2.3,<3
+torchvision>=0.18,<1
+Pillow>=10,<13
+numpy>=1.26,<3
+scikit-image>=0.22,<1
+pandas>=2,<4
+matplotlib>=3.8,<4
+PyYAML>=6,<7
+lpips==0.1.4
+gradio>=5,<7
+requests>=2.31,<3
+pytest>=8,<10
