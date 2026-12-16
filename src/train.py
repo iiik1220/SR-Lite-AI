@@ -9,8 +9,8 @@ from src.models import model,Discriminator,predict
 
 def train(name,c,root='data/raw',out='checkpoints',epochs=None):
     seed_all(c['seed']); d=device_for(c); out=Path(out); out.mkdir(exist_ok=True,parents=True)
-    train=DataLoader(Patches(Path(root)/'train',c['patch'],c['patches_per_image']),batch_size=c['batch_size'],shuffle=True,num_workers=0)
-    valid=DataLoader(Patches(Path(root)/'valid',c['patch'],1,False),batch_size=c['batch_size'],num_workers=0)
+    train=DataLoader(Patches(Path(root)/'train',c['patch'],c['patches_per_image']),batch_size=c['batch_size'],shuffle=True,num_workers=2, persistent_workers=True)
+    valid=DataLoader(Patches(Path(root)/'valid',c['patch'],1,False),batch_size=c['batch_size'],num_workers=2, persistent_workers=True)
     m=model(name,c['diffusion_timesteps']).to(d); opt=torch.optim.Adam(m.parameters(),lr=c['learning_rate']); lossfn=nn.L1Loss(); bce=nn.BCEWithLogitsLoss()
     if name=='gan':
         disc=Discriminator().to(d); od=torch.optim.Adam(disc.parameters(),lr=c['learning_rate'])

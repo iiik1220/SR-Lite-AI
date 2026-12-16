@@ -13,7 +13,7 @@ def device_for(c):
     d=torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     if d.type=='cuda':
         total=torch.cuda.get_device_properties(d).total_memory
-        torch.cuda.set_per_process_memory_fraction(min(.95,.90*c['vram_budget_gb']*1e9/total),d)
+        torch.cuda.set_per_process_memory_fraction(min(.95,.90*c['vram_budget_gb']*1e9/total),torch.cuda.current_device())
         print('GPU:',torch.cuda.get_device_name(d),'total GB:',total/1e9)
     else: print('CPU: VRAM not applicable')
     return d

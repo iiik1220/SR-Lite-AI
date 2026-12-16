@@ -28,18 +28,74 @@ class Diffusion(nn.Module):
         self.dec=nn.Sequential(nn.Conv2d(80,32,3,padding=1),nn.SiLU(),ResBlock(32),nn.Conv2d(32,3,3,padding=1))
     def forward(self,x,cond,t):
         time=(t.float()/self.T)[:,None,None,None].expand(-1,1,*x.shape[-2:]); h=self.enc(torch.cat([x,cond,time],1)); z=self.mid(h); z=F.interpolate(z,size=h.shape[-2:],mode='nearest'); return self.dec(torch.cat([h,z],1))
-    def loss(self,lr,hr):
-        clean=hr*2-1; cond=up(lr)*2-1; t=torch.randint(self.T,(len(hr),),device=hr.device); a=self.abar[t,None,None,None]; e=torch.randn_like(clean); return F.mse_loss(self(a.sqrt()*clean+(1-a).sqrt()*e,cond,t),e)
+
+    def loss(self, lr, hr):
+        base = up(lr)
+        cond = base * 2 - 1
+        clean = (hr - base) * 4
+
+        t = torch.randint(
+            self.T, (len(hr),), device=hr.device
+        )
+
+        a = self.abar[t, None, None, None]
+        noise = torch.randn_like(clean)
+
+        noisy = (
+            a.sqrt() * clean
+            + (1-a).sqrt() * noise
+        )
+
+        residual = self(noisy, cond, t)
+
+        return F.l1_loss(residual, clean)
+
     @torch.no_grad()
-    def sample(self,lr,steps=20,seed=42):
-        cond=up(lr)*2-1; g=torch.Generator(device=lr.device).manual_seed(seed); x=torch.randn(cond.shape,generator=g,device=lr.device)
-        ts=torch.linspace(self.T-1,0,steps).round().long().tolist()
-        for i,t in enumerate(ts):
-            a=self.abar[t]; e=self(x,cond,torch.full((len(x),),t,device=x.device,dtype=torch.long)); x0=((x-(1-a).sqrt()*e)/a.sqrt()).clamp(-1,1)
-            if i==len(ts)-1: x=x0
+    def sample(self, lr, steps=20, seed=42):
+        base = up(lr)
+        cond = base * 2 - 1
+
+        g = torch.Generator(
+            device=lr.device
+        ).manual_seed(seed)
+
+        x = torch.randn(
+            cond.shape,
+            generator=g,
+            device=lr.device
+        )
+
+        ts = torch.linspace(
+            self.T-1, 0, steps
+        ).round().long().tolist()
+
+        for i, t in enumerate(ts):
+            a = self.abar[t]
+
+            time = torch.full(
+                (len(x),), t,
+                device=x.device,
+                dtype=torch.long
+            )
+
+            x0 = self(x, cond, time).clamp(-4, 4)
+
+            if i == len(ts)-1:
+                x = x0
             else:
-                prev=self.abar[ts[i+1]]; x=prev.sqrt()*x0+(1-prev).sqrt()*e
-        return (x+1)/2
+                noise = (
+                    x - a.sqrt() * x0
+                ) / (1-a).sqrt()
+
+                prev = self.abar[ts[i+1]]
+
+                x = (
+                    prev.sqrt() * x0
+                    + (1-prev).sqrt() * noise
+                )
+
+        return (base + x / 4).clamp(0, 1)
+
 
 def model(name,T=200): return {'srcnn':SRCNN,'gan':Generator,'diffusion':lambda:Diffusion(T)}[name]()
 def predict(name,m,lr,steps=20,seed=42):
