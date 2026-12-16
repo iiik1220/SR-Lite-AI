@@ -21,3 +21,6 @@ data/cache_v2/
 *.zip
 
 results/v2/images/
+
+# Figures experimentales conservees localement
+results/v2/**/*.png
