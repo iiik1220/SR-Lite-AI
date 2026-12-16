@@ -1,0 +1,11 @@
+# PyTorch et torchvision compatibles CUDA sont fournis par Colab.
+lpips==0.1.4
+scikit-image>=0.24
+numpy
+pandas
+matplotlib
+Pillow
+PyYAML
+requests
+pytest
+gradio>=5,<7

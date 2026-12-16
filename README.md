@@ -1,38 +1,33 @@
-# SR-Lite AI — Super-résolution à faible coût ×4
-**Benyahya Alae et Islam Berhil — Projet 3, IA générative visuelle**
+# SR-Lite AI V2 — Super-résolution ×4
+Benyahya Alae et Islam Berhil
 
-## Objectif
-Comparer bicubique, SRCNN résiduel compact, GAN inspiré de SRGAN et diffusion conditionnelle compacte (prédiction du bruit, échantillonnage DDIM). Mesurer PSNR, SSIM, LPIPS, latence, pic de VRAM et étudier les faux détails.
-
-## Installation
-Python 3.11 recommandé en local. Sur Colab, sélectionner un GPU. Les commandes ci-dessous sont à lancer depuis la racine du projet. Utiliser un couple torch/torchvision compatible avec le runtime CUDA (Colab fournit généralement les deux).
+## Reproduire
+Dans Colab, activer le GPU et ouvrir le notebook complet V2. Aucun poids de super-résolution externe. Depuis la racine du dépôt (code V2 exporté):
 ```bash
-pip install -r requirements.txt
-python -m pytest -q
-python data/download.py
-python -m src.evaluate --methods bicubic --out results/baseline
-python -m src.train srcnn
-python -m src.train gan
-python -m src.train diffusion
-python -m src.evaluate
-python -m src.catalogue
-python -m src.plots
-python -m demo.app
+pip install -r requirements-v2.txt
+python -m pytest -q tests/test_v2.py
+python data/prepare_v2.py
+python -m src.v2_train cnn --run checkpoints/v2
+python -m src.v2_train gan --run checkpoints/v2
+python -m src.v2_train diffusion --run checkpoints/v2
+python -m src.v2_evaluate --run checkpoints/v2 --out results/v2
+python -m src.v2_analysis --run checkpoints/v2 --out results/v2
+python -m demo.app_v2 --run checkpoints/v2 --out results/v2
 ```
-Sur Colab, utiliser les notebooks numérotés; copier régulièrement checkpoints et résultats vers Drive (la session est temporaire). Ne pas publier les checkpoints, données brutes ou vidéos lourdes dans Git. Placer la vidéo courte dans demo/ localement et un lien autorisé dans demo/VIDEO.md.
+Les scripts d'entraînement et de démo requièrent CUDA. Voir docs/V2_PROTOCOL.md et docs/V2_MODEL_CARD.md. La sauvegarde des checkpoints est hors Git. La V1 reste distincte.
 
-## Protocole
-DIV2K HR officiel : IDs 0001–0300 train, 0801–0850 validation. Le script télécharge une archive HR à la fois, extrait seulement les images nécessaires, puis la supprime. Prévoir plusieurs Go temporaires; aucune collection d'images 2K n'est chargée en RAM. Set5/Set14 réservés à l'évaluation. Patches HR 128, LR 32; bicubique PyTorch antialias, RGB. Les scores PSNR/SSIM sont calculés en RGB avec retrait d'une bordure de 4 pixels, et ne sont pas directement comparables aux scores MATLAB/Y publiés. LPIPS AlexNet en RGB normalisé [-1,1], sur CPU. Mesure de latence synchronisée, hors E/S et métriques, une inférence par image après warm-up; VRAM = mémoire réservée par l'allocateur PyTorch (pas toute la mémoire du pilote), maximum par jeu. Pour le coût total, relever aussi nvidia-smi pendant les expériences. Le budget de 12 Go est ciblé par une limite d'allocateur et doit être vérifié en pratique.
+## Résultats mesurés (ce run)
 
-## Résultats principaux
-Pas encore de scores scientifiques. Les tests techniques sur tenseurs/images synthétiques ne sont pas une évaluation de qualité. Voir results/README.md et compléter après les vrais entraînements et tests.
+```text
+dataset    method  psnr_rgb  ssim_rgb  lpips  latency_ms  parameters  peak_reserved_gb  driver_sampled_gb
+   Set5   bicubic   26.9006    0.7941 0.3418      0.3111           0            0.0273             0.1709
+  Set14   bicubic   24.5916    0.6910 0.4432      0.4833           0            0.0440             0.1709
+   Set5       cnn   28.8630    0.8532 0.2008      1.4826       84480            0.0273             0.1751
+  Set14       cnn   25.9377    0.7404 0.3164      2.1909       84480            0.0440             0.1751
+   Set5       gan   29.1981    0.8563 0.1532     10.0175      926723            0.1992             0.4687
+  Set14       gan   26.0148    0.7318 0.2527     18.1629      926723            0.3376             0.4687
+   Set5 diffusion   27.1883    0.8011 0.3312     47.1216      531568            0.0671             0.2108
+  Set14 diffusion   24.7567    0.6991 0.4312     79.8357      531568            0.0965             0.2108
+```
 
-## Organisation
-- notebooks/ : parcours Colab numéroté
-- src/ : données, modèles, entraînement, évaluation, catalogue
-- configs/ : paramètres
-- data/ : téléchargement et fiche dataset
-- results/ : mesures et figures, à produire
-- demo/ : application Gradio et lien vidéo
-- report/ : plan du rapport et soutenance
-- docs/ : licences, fiche modèle, éthique et tâches
+Les mesures mémoire PyTorch et nvidia-smi sont distinctes. Les faux détails doivent être annotés manuellement. La vidéo courte et les contributions réelles restent à finaliser.

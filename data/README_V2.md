@@ -1,0 +1,2 @@
+# Données V2
+Lancer `python data/prepare_v2.py` depuis la racine. 400 train, 50 validation, 5 Set5, 14 Set14. Le manifest `data/raw/manifest_v2.csv` contient les dimensions, empreintes SHA256 et sources. Le cache `data/cache_v2` contient les images RGB uint8 au format .npy (memory mapping), sans patches pré-enregistrés. Ne pas versionner ces dossiers lourds. Voir docs/V2_PROTOCOL.md pour les sources et conditions de redistribution à vérifier.
