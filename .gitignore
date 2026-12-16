@@ -15,3 +15,9 @@ results/images/
 results/catalogue/*.png
 results/baseline/images/
 data/*.part
+
+data/cache_v2/
+
+*.zip
+
+results/v2/images/

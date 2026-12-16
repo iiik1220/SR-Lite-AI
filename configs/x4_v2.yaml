@@ -1,0 +1,17 @@
+seed: 42
+scale: 4
+patch: 192
+train_count: 400
+valid_count: 50
+patches_per_image: 8
+batch_size: 8
+workers: 2
+learning_rate: 0.0002
+epochs: {cnn: 50, gan: 50, diffusion: 80}
+min_epochs: {cnn: 15, gan: 15, diffusion: 20}
+patience: 10
+gan_warmup: 3
+diffusion_timesteps: 200
+sampling_steps: 20
+vram_budget_gb: 12
+allocator_budget_gb: 10
